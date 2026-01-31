@@ -37,6 +37,8 @@ return 1;
     cout << "Root 1 = " << root1 << "\n";
     cout << "Root 2 = " << root2 << "\n\n";
 
+    cout << "\n===================================\n";
+
 
   return 0;
 }
