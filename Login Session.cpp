@@ -58,7 +58,7 @@ int main() {
 }
 
 
-    void startSession(const string& username) {
+void startSession(const string& username) {
     cout << "\n=====================\n"
               "    User: " << username <<
             "\n=====================\n";
@@ -131,7 +131,6 @@ bool checkCaps(const string& password) {
     }
     return found;
 }
-
 bool checkSmalls(const string& password) {
     bool found = false;
     for (int i = 0; i < password.length(); i++) {
@@ -152,7 +151,6 @@ bool checkSpecials(const string& password) {
     }
     return found;
 }
-
 bool checkDigit(const string& password) {
     bool found = false;
     for (int i = 0; i < password.length(); i++) {
@@ -165,7 +163,6 @@ bool checkDigit(const string& password) {
     }
     return found;
 }
-
 bool checkLength(const string& password) {
 
     if (password.length() < 8) {
@@ -174,7 +171,6 @@ bool checkLength(const string& password) {
         return true;
     }
 }
-
 string checkNewPassword(const string& newPassword) {
 
     if (!checkLength(newPassword))
