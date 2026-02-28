@@ -9,8 +9,26 @@ struct Client {
     int failedAttempts;
     int attempts = 0;
     bool blocked;
-    string status;
-};
+    string status = "NORMAL";
+
+
+    void updateStatus () {
+
+        if (failedAttempts > 5) {
+            status = "BLOCKED";
+         }
+         
+          else if (attempts > 10 && ((double)failedAttempts / attempts) > 0.6) {
+            status = "HIGH RISK";
+         }
+         else if (failedAttempts > 3) {
+             status = "SUSPICIOUS";
+         }
+         else {
+             status = "NORMAL";
+         }
+        }
+    };
 
 int main() {
     vector<Client> clients = {
@@ -70,23 +88,12 @@ int main() {
                     }
                 }
                 else {
-                    client.failedAttempts = 0;
-                    cout << "Login successful. Counter reset.\n";
+                    //I have modified here and I'll tell you why  
+                    cout << "Login successful.\n";
                 }
                 loginSuccess = 3;
-
-                if (client.failedAttempts > 5) {
-                   client.status = "BLOCKED";
-                }
-                
-                 else if (client.attempts > 10 && (client.failedAttempts / client.attempts) > 0.6) {
-                   client.status = "HIGH RISK";
-                }
-                else if (client.failedAttempts > 3) {
-                    client.status = "SUSPICIOUS";
-                }
-                else {
-                    client.status = "NORMAL";
+                if (client.attempts > 0) {
+                    client.updateStatus();
                 }
                 break;
 
@@ -99,15 +106,15 @@ int main() {
         }
        
     }
-//IP
-//Total attempts
-//Failed attempts
-//Status (Normal / Suspicious / Blocked / High Risk)
+
  for (auto &client : clients) {
     cout << endl;
     cout << "Client IP: " << client.ip << endl;
-    cout << "Client Attempts: " << client.attempts << endl;
+    cout << "Login Attempts: " << client.attempts << endl;
+    
+    if (client.attempts > 0) {
     cout << "Failed Attempts: " << client.failedAttempts << endl;
+    }
     cout << "Status: " << client.status << endl;
  }
 
