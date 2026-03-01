@@ -6,7 +6,9 @@ using namespace std;
 
 struct Client {
     string ip;
-    int failedAttempts;
+    int totalFailures = 0;
+    int consecutiveFailures = 0;
+    int unacknowledgedFailures = 0;
     int attempts = 0;
     bool blocked;
     string status = "NORMAL";
@@ -14,14 +16,14 @@ struct Client {
 
     void updateStatus () {
 
-        if (failedAttempts > 5) {
+        if (blocked) {
             status = "BLOCKED";
          }
          
-          else if (attempts > 10 && ((double)failedAttempts / attempts) > 0.6) {
+          else if (attempts > 10 && ((double)consecutiveFailures / attempts) > 0.6) {
             status = "HIGH RISK";
          }
-         else if (failedAttempts > 3) {
+         else if (consecutiveFailures > 3) {
              status = "SUSPICIOUS";
          }
          else {
@@ -32,9 +34,9 @@ struct Client {
 
 int main() {
     vector<Client> clients = {
-        {"192.168.1.10", 0, false},
-        {"10.0.0.5", 0, false},
-        {"172.16.0.3", 0, false}
+        {"192.168.1.10", false},
+        {"10.0.0.5", false},
+        {"172.16.0.3", false}
     };
 
     string inputIP;
@@ -75,20 +77,21 @@ int main() {
 
                 if (loginSuccess == 2) { 
                 
-                    client.failedAttempts++;
+                    client.consecutiveFailures++;
+                    client.unacknowledgedFailures++;
 
-                    cout << "Failed attempts: " << client.failedAttempts << endl;
+                    cout << "Failed attempts: " << client.consecutiveFailures << endl;
 
-                    if (client.failedAttempts > 5) {
+                    if (client.consecutiveFailures > 5) {
                         client.blocked = true;
                         cout << "CRITICAL: IP BLOCKED due to excessive failures!\n";
                     }
-                    else if (client.failedAttempts > 3) {
+                    else if (client.consecutiveFailures > 3) {
                         cout << "WARNING: Suspicious activity detected!\n";
                     }
                 }
                 else {
-                    //I have modified here and I'll tell you why  
+                    client.consecutiveFailures = 0;//I have modified here and I'll tell you why  
                     cout << "Login successful.\n";
                 }
                 loginSuccess = 3;
@@ -113,7 +116,7 @@ int main() {
     cout << "Login Attempts: " << client.attempts << endl;
     
     if (client.attempts > 0) {
-    cout << "Failed Attempts: " << client.failedAttempts << endl;
+    cout << "Failed Attempts: " << client.consecutiveFailures << endl;
     }
     cout << "Status: " << client.status << endl;
  }
