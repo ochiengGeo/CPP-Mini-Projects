@@ -3,6 +3,8 @@
 #include <limits>
 #include <string>
 #include <cctype>
+#include <iomanip>
+#include <sstream>
 using namespace std;
 
 string opt (int choice);
@@ -11,12 +13,35 @@ string caesarCypher (string message, int ShiftVal);
 void getShift(int &shiftVal);
 void getChoice(int &choice);
 
+string xorCipher(string& text, int key);
+string toHex(const string& binaryData);
+string fromHex(const string& hexString);
+void getKey(int& key);
+
+
 int main () {
 
+ int option;
+ int key;
  int shiftVal;//to ensure entry into the first loop instance 
  string message;
  string encrypt;
  string decrypt;
+cout << "Select a Cypher:\n1. Caesar Cypher.\n2. XOR Cypher.\n";
+
+while (option != 1 && option != 2 ) {
+    if (!(cin >> option)) {
+       cin.clear();
+       cin.ignore(numeric_limits<streamsize>::max(), '\n');
+       cout << "\nInvalid input. Enter a number.\n";
+       continue;
+    }
+    if (option != 1 && option != 2 ) {
+       cout << "\nInvalid choice!\nEnter a number(1 or 2). : ";
+    }
+   }
+
+   if (option == 1) {
 
  cout <<"Select 1 or 2:\n1. Encrypt.\n2.Decrypt."<< endl;
      int choice;
@@ -42,7 +67,36 @@ int main () {
     decrypt = caesarCypher(message, shiftVal);
     cout << " : " << decrypt;
     }
-    return 0;
+}
+else {
+    cout <<"\nSelect 1 or 2:\n1. Encrypt.\n2. Decrypt."<< endl;
+    int choice;
+    getChoice(choice);
+    getKey(key);   
+    
+   if (choice == 1) {
+
+       //shift value
+   cout << "Enter the message to " << opt(choice) << ": ";
+   cin.ignore();
+   getline(cin, message);
+   string hexa = xorCipher(message, key);
+   hexa = toHex(hexa);
+
+   cout << "\nThe encrypt in 0x is : "<< hexa << endl;
+}
+  else {
+    cout << "Enter the message to " << opt(choice) << ": ";
+    cin.ignore();
+    getline(cin, message);
+    string bina = fromHex(message);
+     bina = xorCipher(bina, key);
+ 
+    cout << "\nThe decrypt in 0x is : "<< bina << endl;
+  }
+       }
+       
+       return 0;
 }
 
 string opt (int choice) {
@@ -109,4 +163,50 @@ void getChoice(int &choice) {
        }
       
 
+}
+
+string xorCipher( string& text, int key) {
+    for (auto& character : text) {
+    unsigned char c = static_cast<unsigned char>(character);
+    c ^= key;
+    character = c;
+    }
+    return text;
+
+}
+
+string toHex(const string& binaryData) {  
+
+
+        stringstream ss;
+        ss << hex << setw(2) << setfill('0') << (string)binaryData;
+        
+        string hex_str = ss.str();
+
+        return hex_str;
+    
+}
+
+void getKey(int& key) {
+    cout << "\nEnter the key : " << endl;
+    while (true) {
+        if (!(cin >> key)) {
+           cin.clear();
+           cin.ignore(numeric_limits<streamsize>::max(), '\n');
+           cout << "\nInvalid input. Enter a number.\n";
+           continue;
+        }
+        break;
+}
+}
+
+string fromHex(const string& hexString) {
+    string binary;
+    std::stringstream ss;
+    for (auto& c : hexString) {
+    // Use std::hex to tell the stream this is base-16
+    ss << std::hex << c;
+     binary = ss.str();
+   }
+   return binary;
 }
