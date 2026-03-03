@@ -5,6 +5,7 @@
 #include <cctype>
 #include <iomanip>
 #include <sstream>
+#include <stdexcept>
 using namespace std;
 
 string opt (int choice);
@@ -13,7 +14,7 @@ string caesarCypher (string message, int ShiftVal);
 void getShift(int &shiftVal);
 void getChoice(int &choice);
 
-string xorCipher(string& text, int key);
+string xorCipher(const string& text, int key);
 string toHex(const string& binaryData);
 string fromHex(const string& hexString);
 void getKey(int& key);
@@ -21,7 +22,7 @@ void getKey(int& key);
 
 int main () {
 
- int option;
+ int option = 0;
  int key;
  int shiftVal;//to ensure entry into the first loop instance 
  string message;
@@ -165,29 +166,32 @@ void getChoice(int &choice) {
 
 }
 
-string xorCipher( string& text, int key) {
-    for (auto& character : text) {
-    unsigned char c = static_cast<unsigned char>(character);
-    c ^= key;
-    character = c;
+string xorCipher(const string& text, int key) {
+    string result;
+
+    for (unsigned char c : text) {
+        c ^= key;
+        result.push_back(c);
     }
-    return text;
 
+    return result;
 }
 
-string toHex(const string& binaryData) {  
 
 
+string toHex(const string& binaryData) {
         stringstream ss;
-        ss << hex << setw(2) << setfill('0') << (string)binaryData;
-        
-        string hex_str = ss.str();
-
-        return hex_str;
     
-}
+        for (unsigned char c : binaryData) {
+            ss << hex << setw(2) << setfill('0') << (int)c;
+        }
+    
+        return ss.str();
+    }
+
 
 void getKey(int& key) {
+
     cout << "\nEnter the key : " << endl;
     while (true) {
         if (!(cin >> key)) {
@@ -196,17 +200,27 @@ void getKey(int& key) {
            cout << "\nInvalid input. Enter a number.\n";
            continue;
         }
+        if (key < 0 || key > 255) {
+            cout << "Key must be between 0 and 255.\n";
+            continue;
+        }
         break;
 }
 }
 
-string fromHex(const string& hexString) {
+
+  string fromHex(const string& hexString) {
+    if (hexString.length() % 2 != 0) {
+        throw invalid_argument("Invalid hex length");
+    }
+
     string binary;
-    std::stringstream ss;
-    for (auto& c : hexString) {
-    // Use std::hex to tell the stream this is base-16
-    ss << std::hex << c;
-     binary = ss.str();
-   }
-   return binary;
+
+    for (size_t i = 0; i < hexString.length(); i += 2) {
+        string byteString = hexString.substr(i, 2);
+        unsigned char byte = static_cast<unsigned char>(stoi(byteString, nullptr, 16));
+        binary.push_back(byte);
+    }
+
+    return binary;
 }
