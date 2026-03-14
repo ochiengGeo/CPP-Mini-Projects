@@ -8,6 +8,8 @@
 #include <stdexcept>
 using namespace std;
 
+string encMethod(int option);
+
 string opt (int choice);
 int stdSV (int shiftVal); //ensures shift value is always a positive integer
 string caesarCypher (string message, int ShiftVal);
@@ -19,6 +21,9 @@ string toHex(const string& binaryData);
 string fromHex(const string& hexString);
 void getKey(int& key);
 
+string repeatingXOR(const string& text, const string& key);
+void getStringKey(string &key);
+
 
 int main () {
 
@@ -28,76 +33,71 @@ int main () {
  string message;
  string encrypt;
  string decrypt;
-cout << "Select a Cypher:\n1. Caesar Cypher.\n2. XOR Cypher.\n";
+cout << "Select a Cypher:\n1. Caesar Cypher.\n2. XOR Cypher.\n3. Repeating-key XOR cypher\n";
 
-while (option != 1 && option != 2 ) {
+while (option != 1 && option != 2 && option != 3 ) {
     if (!(cin >> option)) {
        cin.clear();
        cin.ignore(numeric_limits<streamsize>::max(), '\n');
        cout << "\nInvalid input. Enter a number.\n";
        continue;
     }
-    if (option != 1 && option != 2 ) {
+    if (option != 1 && option != 2 && option != 3 ) {
        cout << "\nInvalid choice!\nEnter a number(1 or 2). : ";
     }
    }
-
+   cout <<"\nSelect 1 or 2:\n1. Encrypt.\n2. Decrypt."<< endl;
+   int choice;
+   getChoice(choice);
+   cout << "\nEnter the message to " << opt(choice) << ": ";
+   cin.ignore();
+   getline(cin, message);
+   
    if (option == 1) {
-
- cout <<"Select 1 or 2:\n1. Encrypt.\n2.Decrypt."<< endl;
-     int choice;
-     getChoice(choice);
      getShift(shiftVal);   
      
     if (choice == 1) {
         //shift value
-    shiftVal = stdSV(shiftVal);    
-    cout << "Enter the message to " << opt(choice) << ": ";
-    cin.ignore();
-    getline(cin, message);
-    encrypt = caesarCypher(message, shiftVal);
-    cout << "\nThe encrypt is : "<< encrypt << endl;
+    shiftVal = stdSV(shiftVal);
+    message = caesarCypher(message, shiftVal);
 }
      
     else {
     shiftVal = -stdSV(shiftVal);
-    cout << "Enter the message to " << opt(choice) << ": ";
-    cin.ignore();
-    getline (cin, message);
-    cout << message;
-    decrypt = caesarCypher(message, shiftVal);
-    cout << " : " << decrypt;
+    message = caesarCypher(message, shiftVal);
     }
+    cout << "The "<< opt(choice) <<" by "<< encMethod(option) << "is: " << message << endl;
 }
-else {
-    cout <<"\nSelect 1 or 2:\n1. Encrypt.\n2. Decrypt."<< endl;
-    int choice;
-    getChoice(choice);
+   else if (option == 2) {
     getKey(key);   
     
    if (choice == 1) {
 
        //shift value
-   cout << "Enter the message to " << opt(choice) << ": ";
-   cin.ignore();
-   getline(cin, message);
-   string hexa = xorCipher(message, key);
-   hexa = toHex(hexa);
-
-   cout << "\nThe encrypt in 0x is : "<< hexa << endl;
+   message = xorCipher(message, key);
+   message = toHex(message);
 }
   else {
-    cout << "Enter the message to " << opt(choice) << ": ";
-    cin.ignore();
-    getline(cin, message);
-    string bina = fromHex(message);
-     bina = xorCipher(bina, key);
- 
-    cout << "\nThe decrypt in 0x is : "<< bina << endl;
+    string message = fromHex(message);
+     message = xorCipher(message, key);
   }
+  cout << "The "<< opt(choice) <<" by "<< encMethod(option) << "is: " << message << endl;
        }
        
-       return 0;
+   else {
+    string repKey;
+    getStringKey(repKey);
+    if (choice == 1) {
+        message = repeatingXOR(message, repKey);
+        message = toHex(message);        
+    }
+    else {
+        message = fromHex(message);
+        message = repeatingXOR(message, repKey);
+    }
+    cout << "\nThe "<< opt(choice) <<" by "<< encMethod(option) << "is: " << message << endl;
+   }    
+   return 0;
 }
 
 string opt (int choice) {
@@ -223,4 +223,44 @@ void getKey(int& key) {
     }
 
     return binary;
+}
+
+string repeatingXOR(const string& text, const string& key) {
+
+    string result = "";
+    // Pre-allocate memory for efficiency
+    result.reserve(text.length());
+
+    for (size_t i = 0; i < text.length(); ++i) {
+        // Identify the current key character by wrapping around using modulo
+        char keyChar = key[i % key.length()];
+        
+        // Perform XOR and append the resulting byte to the string
+        result.push_back(text[i] ^ keyChar);
+    }
+
+    return result;
+}
+
+string encMethod(int option) {
+    if (option == 1 ) {
+        return "Caesar Cypher ";
+    }
+    else if (option == 2) {
+        return "Single Byte XOR Cypher ";
+    }
+    return "Repeating-Key XOR Cypher ";
+}
+void getStringKey(string &key) {
+    while (true)
+    {
+        cout << "Enter the Key: ";
+        getline(cin, key);
+        if (key.empty()) {
+            cout << "Can't use an empty key!: \n";
+            continue;
+        }
+        break;
+    }
+    
 }
